@@ -170,6 +170,7 @@ export function GameLoop({ state, phase, onHud, onGameOver }) {
       if (playing && Math.abs(p.x - o.x) < 1.0 && Math.abs(PLAYER_Z - o.z) < 1.1) {
         o.active = false;
         s.orbStreak += 1;
+        s.crystals += 1;
         s.multiplier = Math.min(MAX_MULTIPLIER, 1 + Math.floor(s.orbStreak / 5));
         s.score += 25 * s.multiplier;
         s.events.push({ type: "pickup", x: o.x, z: o.z });

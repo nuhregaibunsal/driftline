@@ -226,6 +226,14 @@ body,
 }
 .panel > .best:last-child { margin-bottom: 0; margin-top: 22px; }
 
+.bank {
+  margin: 6px 0 14px;
+  color: var(--cyan, #22d3ee);
+  font-size: 15px;
+  letter-spacing: 0.06em;
+}
+.panel > .bank:last-child { margin-bottom: 0; }
+
 .badge {
   display: inline-block;
   margin: 10px 0 24px;

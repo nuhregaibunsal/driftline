@@ -6,25 +6,9 @@ import { GameLoop, Floor, Mountains, Obstacles, Orbs, Particles, Rails, Ship, Sk
 import { LANE_LIMIT, MAX_LIVES, createState, resetState } from "./game/state.js";
 import { sfx } from "./game/audio.js";
 import { Boss, Bullets, Enemies, EnemyShots, Pickups, ShieldBubble } from "./game/Combat.jsx";
+import { bankRun, loadProfile, saveProfile } from "./game/profile.js";
 import Hud from "./Hud.jsx";
 
-const BEST_KEY = "driftline-best";
-
-function loadBest() {
-  try {
-    return Number(localStorage.getItem(BEST_KEY)) || 0;
-  } catch {
-    return 0;
-  }
-}
-
-function saveBest(value) {
-  try {
-    localStorage.setItem(BEST_KEY, String(value));
-  } catch {
-    /* storage unavailable (private mode) — keep best in memory only */
-  }
-}
 
 export default function App() {
   const state = useMemo(() => createState(), []);
@@ -34,7 +18,8 @@ export default function App() {
     score: 0, multiplier: 1, streak: 0, lives: MAX_LIVES, speed: 0, progress: 0,
     weapon: 1, rapid: 0, shield: false, kills: 0, boss: null, toast: null
   });
-  const [best, setBest] = useState(loadBest);
+  const [profile, setProfile] = useState(loadProfile);
+  const [lastRun, setLastRun] = useState({ crystals: 0 });
   const [newBest, setNewBest] = useState(false);
   const [muted, setMuted] = useState(false);
   const phaseRef = useRef(phase);
@@ -59,16 +44,15 @@ export default function App() {
     });
   }, []);
 
-  const handleGameOver = useCallback((finalScore) => {
+  const handleGameOver = useCallback((finalScore, run = {}) => {
     setPhase("over");
-    setBest((b) => {
-      if (finalScore > b) {
-        saveBest(finalScore);
-        setNewBest(true);
-        return finalScore;
-      }
-      return b;
-    });
+    setLastRun({ crystals: run.crystals ?? 0 });
+    // read the stored profile so a second tab's progress is not overwritten
+    const current = loadProfile();
+    const next = bankRun(current, { score: finalScore, crystals: run.crystals });
+    saveProfile(next);
+    setNewBest(finalScore > current.best);
+    setProfile(next);
   }, []);
 
   // keyboard
@@ -165,7 +149,10 @@ export default function App() {
       <Hud
         phase={phase}
         hud={hud}
-        best={best}
+        best={profile.best}
+        crystals={profile.crystals}
+        runs={profile.runs}
+        lastRun={lastRun}
         newBest={newBest}
         muted={muted}
         onStart={start}

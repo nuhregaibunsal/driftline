@@ -69,7 +69,7 @@ export function hurtPlayer(s, onGameOver) {
   if (s.lives <= 0) {
     s.events.push({ type: "explode", x: s.player.x });
     sfx.over();
-    onGameOver(Math.floor(s.score));
+    onGameOver(Math.floor(s.score), { crystals: s.crystals });
   }
   return true;
 }

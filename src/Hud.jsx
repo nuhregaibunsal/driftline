@@ -12,7 +12,7 @@ function Heart({ full }) {
   );
 }
 
-export default function Hud({ phase, hud, best, newBest, muted, onStart, onPause, onMute }) {
+export default function Hud({ phase, hud, best, crystals, runs, lastRun, newBest, muted, onStart, onPause, onMute }) {
   const playing = phase === "playing" || phase === "paused";
   const speedPct = Math.min(100, (hud.speed / MAX_SPEED) * 100);
 
@@ -89,6 +89,9 @@ export default function Hud({ phase, hud, best, newBest, muted, onStart, onPause
               ))}
             </div>
             {best > 0 && <div className="best">Best: {best.toLocaleString()}</div>}
+            {runs > 0 && (
+              <div className="bank">{crystals.toLocaleString()} crystals banked · {runs} {runs === 1 ? "run" : "runs"}</div>
+            )}
           </div>
         </div>
       )}
@@ -108,6 +111,9 @@ export default function Hud({ phase, hud, best, newBest, muted, onStart, onPause
             <h2 className="title small over">Crashed</h2>
             <div className="final">{hud.score.toLocaleString()}</div>
             <div className="over-stats">{hud.kills} kills · weapon lv {hud.weapon}</div>
+            <div className="bank">
+              +{lastRun.crystals} crystals · {crystals.toLocaleString()} banked
+            </div>
             {newBest ? <div className="badge">New best!</div> : <div className="best">Best: {best.toLocaleString()}</div>}
             <button className="primary" onClick={onStart}>Play again</button>
             <div className="controls"><span>or press <kbd>Space</kbd></span></div>

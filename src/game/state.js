@@ -28,6 +28,7 @@ export function createState() {
     score: 0,
     multiplier: 1,
     orbStreak: 0,
+    crystals: 0, // orbs collected this run, banked into the profile at game over
     lives: MAX_LIVES,
     invulnerable: 0,
     shake: 0,
