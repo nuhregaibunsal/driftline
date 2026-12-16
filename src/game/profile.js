@@ -3,10 +3,12 @@
 // access is wrapped in try/catch because localStorage can throw (private mode,
 // blocked cookies) and the game must keep working without it.
 
+import { emptyUpgrades, sanitizeUpgrades } from "./shop.js";
+
 export const PROFILE_KEY = "driftline-profile";
 const LEGACY_BEST_KEY = "driftline-best";
 
-export const emptyProfile = () => ({ crystals: 0, best: 0, runs: 0 });
+export const emptyProfile = () => ({ crystals: 0, best: 0, runs: 0, upgrades: emptyUpgrades() });
 
 const count = (v) => (Number.isFinite(v) && v > 0 ? Math.floor(v) : 0);
 
@@ -24,7 +26,7 @@ export function loadProfile(storage = defaultStorage()) {
     const raw = storage?.getItem(PROFILE_KEY);
     if (raw) {
       const data = JSON.parse(raw);
-      return { crystals: count(data.crystals), best: count(data.best), runs: count(data.runs) };
+      return { crystals: count(data.crystals), best: count(data.best), runs: count(data.runs), upgrades: sanitizeUpgrades(data.upgrades) };
     }
     const legacy = count(Number(storage?.getItem(LEGACY_BEST_KEY)));
     return { ...emptyProfile(), best: legacy };
@@ -46,6 +48,7 @@ export function saveProfile(profile, storage = defaultStorage()) {
 export function bankRun(profile, { score, crystals }) {
   const finalScore = count(score);
   return {
+    ...profile,
     crystals: profile.crystals + count(crystals),
     best: Math.max(profile.best, finalScore),
     runs: profile.runs + 1
