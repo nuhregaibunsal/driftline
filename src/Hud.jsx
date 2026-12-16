@@ -1,6 +1,7 @@
 import React from "react";
-import { MAX_LIVES, MAX_SPEED } from "./game/state.js";
+import { MAX_SPEED } from "./game/state.js";
 import { MAX_WEAPON, POWER } from "./game/combat.js";
+import { UPGRADES, UPGRADE_IDS, priceOf } from "./game/shop.js";
 
 const stop = (e) => e.stopPropagation();
 
@@ -12,7 +13,7 @@ function Heart({ full }) {
   );
 }
 
-export default function Hud({ phase, hud, best, crystals, runs, lastRun, newBest, muted, onStart, onPause, onMute }) {
+export default function Hud({ phase, hud, best, crystals, runs, lastRun, newBest, muted, onStart, onPause, onMute, onShop, onBuy, profile }) {
   const playing = phase === "playing" || phase === "paused";
   const speedPct = Math.min(100, (hud.speed / MAX_SPEED) * 100);
 
@@ -31,7 +32,7 @@ export default function Hud({ phase, hud, best, crystals, runs, lastRun, newBest
             </div>
             <div className="right">
               <div className="lives">
-                {Array.from({ length: MAX_LIVES }, (_, i) => (
+                {Array.from({ length: hud.maxLives }, (_, i) => (
                   <Heart key={i} full={i < hud.lives} />
                 ))}
               </div>
@@ -77,6 +78,7 @@ export default function Hud({ phase, hud, best, crystals, runs, lastRun, newBest
             <h1 className="title">DRIFTLINE</h1>
             <p className="tagline">Dodge the walls. Blast the swarm. Survive the Sentinel.</p>
             <button className="primary" onClick={onStart}>Play</button>
+            <button className="secondary" onClick={() => onShop(true)}>Shop · {crystals.toLocaleString()} crystals</button>
             <div className="controls">
               <span><kbd>A</kbd><kbd>D</kbd> or <kbd>←</kbd><kbd>→</kbd> steer</span>
               <span>drag on touch screens</span>
@@ -92,6 +94,41 @@ export default function Hud({ phase, hud, best, crystals, runs, lastRun, newBest
             {runs > 0 && (
               <div className="bank">{crystals.toLocaleString()} crystals banked · {runs} {runs === 1 ? "run" : "runs"}</div>
             )}
+          </div>
+        </div>
+      )}
+
+      {phase === "shop" && (
+        <div className="overlay" onPointerDown={stop}>
+          <div className="panel shop">
+            <h2 className="title small">Shop</h2>
+            <div className="bank" aria-live="polite">{profile.crystals.toLocaleString()} crystals</div>
+            <ul className="shop-list">
+              {UPGRADE_IDS.map((id) => {
+                const u = UPGRADES[id];
+                const owned = profile.upgrades[id];
+                const price = priceOf(id, profile.upgrades);
+                return (
+                  <li key={id}>
+                    <div className="shop-info">
+                      <div className="shop-name">{u.label}</div>
+                      <div className="shop-blurb">{u.blurb}</div>
+                      <div className="shop-pips" aria-label={`${owned} of ${u.max} bought`}>
+                        {Array.from({ length: u.max }, (_, i) => <i key={i} className={i < owned ? "on" : ""} />)}
+                      </div>
+                    </div>
+                    <button
+                      className="buy"
+                      disabled={price === null || profile.crystals < price}
+                      onClick={() => onBuy(id)}
+                    >
+                      {price === null ? "Owned" : `${price} crystals`}
+                    </button>
+                  </li>
+                );
+              })}
+            </ul>
+            <button className="primary" onClick={() => onShop(false)}>Back</button>
           </div>
         </div>
       )}
@@ -116,6 +153,7 @@ export default function Hud({ phase, hud, best, crystals, runs, lastRun, newBest
             </div>
             {newBest ? <div className="badge">New best!</div> : <div className="best">Best: {best.toLocaleString()}</div>}
             <button className="primary" onClick={onStart}>Play again</button>
+            <button className="secondary" onClick={() => onShop(true)}>Shop · {crystals.toLocaleString()} crystals</button>
             <div className="controls"><span>or press <kbd>Space</kbd></span></div>
           </div>
         </div>

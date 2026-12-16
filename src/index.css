@@ -419,3 +419,47 @@ kbd {
   .boss { top: 120px; width: 70vw; }
   .weapon i { width: 10px; }
 }
+
+.secondary {
+  display: block;
+  margin: 12px auto 0;
+  padding: 9px 22px;
+  border: 1px solid rgba(34, 211, 238, 0.5);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--cyan, #22d3ee);
+  font-family: inherit;
+  font-size: 15px;
+  letter-spacing: 0.06em;
+  cursor: pointer;
+}
+.secondary:hover, .secondary:focus-visible { background: rgba(34, 211, 238, 0.12); }
+
+.shop { width: min(460px, 92vw); }
+.shop-list { list-style: none; margin: 8px 0 20px; padding: 0; display: grid; gap: 10px; text-align: left; }
+.shop-list li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 10px 12px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 10px;
+}
+.shop-name { font-weight: 700; letter-spacing: 0.04em; }
+.shop-blurb { color: var(--muted); font-size: 13px; margin: 2px 0 6px; }
+.shop-pips { display: flex; gap: 5px; }
+.shop-pips i { width: 14px; height: 6px; border-radius: 3px; background: rgba(255, 255, 255, 0.18); }
+.shop-pips i.on { background: var(--cyan, #22d3ee); }
+.buy {
+  flex: none;
+  min-width: 110px;
+  padding: 8px 12px;
+  border: 1px solid var(--cyan, #22d3ee);
+  border-radius: 8px;
+  background: rgba(34, 211, 238, 0.12);
+  color: inherit;
+  font-family: inherit;
+  cursor: pointer;
+}
+.buy:disabled { opacity: 0.4; cursor: not-allowed; border-color: rgba(255, 255, 255, 0.25); background: transparent; }

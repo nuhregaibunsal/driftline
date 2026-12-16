@@ -7,15 +7,16 @@ import { LANE_LIMIT, MAX_LIVES, createState, resetState } from "./game/state.js"
 import { sfx } from "./game/audio.js";
 import { Boss, Bullets, Enemies, EnemyShots, Pickups, ShieldBubble } from "./game/Combat.jsx";
 import { bankRun, loadProfile, saveProfile } from "./game/profile.js";
+import { loadoutFor, purchase } from "./game/shop.js";
 import Hud from "./Hud.jsx";
 
 
 export default function App() {
   const state = useMemo(() => createState(), []);
   if (import.meta.env.DEV) window.__driftline = state; // test hook, stripped from production builds
-  const [phase, setPhase] = useState("menu"); // menu | playing | paused | over
+  const [phase, setPhase] = useState("menu"); // menu | shop | playing | paused | over
   const [hud, setHud] = useState({
-    score: 0, multiplier: 1, streak: 0, lives: MAX_LIVES, speed: 0, progress: 0,
+    score: 0, multiplier: 1, streak: 0, lives: MAX_LIVES, maxLives: MAX_LIVES, speed: 0, progress: 0,
     weapon: 1, rapid: 0, shield: false, kills: 0, boss: null, toast: null
   });
   const [profile, setProfile] = useState(loadProfile);
@@ -26,9 +27,10 @@ export default function App() {
   phaseRef.current = phase;
 
   const start = useCallback(() => {
-    resetState(state);
+    const loadout = loadoutFor(loadProfile().upgrades);
+    resetState(state, loadout);
     setNewBest(false);
-    setHud((h) => ({ ...h, score: 0, multiplier: 1, streak: 0, lives: MAX_LIVES, weapon: 1, rapid: 0, shield: false, kills: 0, boss: null, toast: null }));
+    setHud((h) => ({ ...h, score: 0, multiplier: 1, streak: 0, lives: loadout.maxLives, maxLives: loadout.maxLives, weapon: loadout.weaponLevel, rapid: 0, shield: loadout.shield, kills: 0, boss: null, toast: null }));
     setPhase("playing");
     sfx.start();
   }, [state]);
@@ -42,6 +44,13 @@ export default function App() {
       sfx.setMuted(!m);
       return !m;
     });
+  }, []);
+
+  const buy = useCallback((id) => {
+    // buy against the stored profile so a second tab's progress is not overwritten
+    const next = purchase(loadProfile(), id);
+    saveProfile(next);
+    setProfile(next);
   }, []);
 
   const handleGameOver = useCallback((finalScore, run = {}) => {
@@ -68,6 +77,10 @@ export default function App() {
     const onDown = (e) => {
       if (set(e, true)) return e.preventDefault();
       const p = phaseRef.current;
+      if (p === "shop") {
+        if (e.code === "Escape") setPhase("menu");
+        return; // Space / Enter activate the focused shop button
+      }
       if (e.code === "Space" || e.code === "Enter") {
         e.preventDefault();
         if (p === "menu" || p === "over") start();
@@ -156,6 +169,9 @@ export default function App() {
         newBest={newBest}
         muted={muted}
         onStart={start}
+        onShop={(open) => setPhase(open ? "shop" : "menu")}
+        onBuy={buy}
+        profile={profile}
         onPause={togglePause}
         onMute={toggleMute}
       />

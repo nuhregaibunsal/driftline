@@ -167,7 +167,7 @@ export function GameLoop({ state, phase, onHud, onGameOver }) {
         o.active = false;
         continue;
       }
-      if (playing && Math.abs(p.x - o.x) < 1.0 && Math.abs(PLAYER_Z - o.z) < 1.1) {
+      if (playing && Math.abs(p.x - o.x) < 1.0 + s.magnet && Math.abs(PLAYER_Z - o.z) < 1.1 + s.magnet) {
         o.active = false;
         s.orbStreak += 1;
         s.crystals += 1;
@@ -210,6 +210,7 @@ export function GameLoop({ state, phase, onHud, onGameOver }) {
         multiplier: s.multiplier,
         streak: s.orbStreak,
         lives: s.lives,
+        maxLives: s.maxLives,
         speed: s.speed,
         progress: d,
         weapon: s.weapon.level,

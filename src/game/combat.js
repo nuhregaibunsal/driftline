@@ -1,6 +1,6 @@
 // Shooting, enemies, the boss and power-ups. Pure simulation code: it only
 // mutates the shared state and pushes events; rendering lives in Combat.jsx.
-import { DESPAWN_Z, INVULNERABLE_TIME, LANE_LIMIT, MAX_LIVES, PLAYER_Z, SPAWN_Z, difficulty } from "./state.js";
+import { DESPAWN_Z, INVULNERABLE_TIME, LANE_LIMIT, PLAYER_Z, SPAWN_Z, difficulty } from "./state.js";
 import { sfx } from "./audio.js";
 
 const pool = (n, make) => Array.from({ length: n }, make);
@@ -107,7 +107,7 @@ function dropPickup(s, x, z, forced) {
     const r = Math.random();
     type = r < 0.4 ? "weapon" : r < 0.65 ? "rapid" : r < 0.85 ? "shield" : "heal";
   }
-  if (type === "heal" && s.lives >= MAX_LIVES) type = "shield";
+  if (type === "heal" && s.lives >= s.maxLives) type = "shield";
   if (type === "shield" && s.weapon.shield) type = "weapon";
   const p = take(s.pickups);
   if (!p) return;
@@ -135,7 +135,7 @@ function applyPickup(s, type) {
     w.shield = true;
     toast(s, "Shield up", POWER.shield.color);
   } else if (type === "heal") {
-    s.lives = Math.min(MAX_LIVES, s.lives + 1);
+    s.lives = Math.min(s.maxLives, s.lives + 1);
     toast(s, "+1 life", POWER.heal.color);
   }
   sfx.power();
@@ -267,7 +267,7 @@ export function updateCombat(s, dt, move, playing, onGameOver) {
           s.events.push({ type: "burst", x: boss.x + rand(-1.5, 1.5), y: 1.8, z: boss.z + rand(-1, 1), n: 70, color: k === 1 ? "#ffb020" : "#ff2d55", speed: 14, life: 1.2 });
         }
         dropPickup(s, boss.x - 1.5, boss.z, "weapon");
-        dropPickup(s, boss.x + 1.5, boss.z, s.lives < MAX_LIVES ? "heal" : "shield");
+        dropPickup(s, boss.x + 1.5, boss.z, s.lives < s.maxLives ? "heal" : "shield");
         toast(s, "Boss down +2000", "#ffb020");
         sfx.bossDown();
       }

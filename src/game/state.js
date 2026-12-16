@@ -3,6 +3,7 @@
 // frame; React only receives throttled snapshots for the HUD.
 
 import { createCombat } from "./combat.js";
+import { loadoutFor } from "./shop.js";
 
 export const LANE_LIMIT = 5.2; // how far the ship can drift left/right
 export const TRACK_HALF_WIDTH = 6.2; // where the side rails sit
@@ -21,7 +22,10 @@ export const MAX_MULTIPLIER = 5;
 export const OBSTACLE_POOL = 28;
 export const ORB_POOL = 16;
 
-export function createState() {
+export function createState(loadout = loadoutFor()) {
+  const combat = createCombat();
+  combat.weapon.level = loadout.weaponLevel;
+  combat.weapon.shield = loadout.shield;
   return {
     speed: START_SPEED,
     distance: 0,
@@ -29,7 +33,9 @@ export function createState() {
     multiplier: 1,
     orbStreak: 0,
     crystals: 0, // orbs collected this run, banked into the profile at game over
-    lives: MAX_LIVES,
+    lives: loadout.maxLives,
+    maxLives: loadout.maxLives,
+    magnet: loadout.magnet, // extra crystal pickup reach
     invulnerable: 0,
     shake: 0,
     untilSpawn: 30,
@@ -41,12 +47,12 @@ export function createState() {
     })),
     orbs: Array.from({ length: ORB_POOL }, () => ({ active: false, x: 0, z: 0 })),
     events: [], // one-shot events consumed by effects (hit / pickup)
-    ...createCombat()
+    ...combat
   };
 }
 
-export function resetState(s) {
-  Object.assign(s, createState(), { input: s.input });
+export function resetState(s, loadout) {
+  Object.assign(s, createState(loadout), { input: s.input });
   s.input.pointerX = null;
 }
 
