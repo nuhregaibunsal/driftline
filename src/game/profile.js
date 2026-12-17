@@ -4,11 +4,12 @@
 // blocked cookies) and the game must keep working without it.
 
 import { emptyUpgrades, sanitizeUpgrades } from "./shop.js";
+import { emptySkins, sanitizeSkins } from "./skins.js";
 
 export const PROFILE_KEY = "driftline-profile";
 const LEGACY_BEST_KEY = "driftline-best";
 
-export const emptyProfile = () => ({ crystals: 0, best: 0, runs: 0, upgrades: emptyUpgrades() });
+export const emptyProfile = () => ({ crystals: 0, best: 0, runs: 0, upgrades: emptyUpgrades(), skins: emptySkins() });
 
 const count = (v) => (Number.isFinite(v) && v > 0 ? Math.floor(v) : 0);
 
@@ -26,7 +27,7 @@ export function loadProfile(storage = defaultStorage()) {
     const raw = storage?.getItem(PROFILE_KEY);
     if (raw) {
       const data = JSON.parse(raw);
-      return { crystals: count(data.crystals), best: count(data.best), runs: count(data.runs), upgrades: sanitizeUpgrades(data.upgrades) };
+      return { crystals: count(data.crystals), best: count(data.best), runs: count(data.runs), upgrades: sanitizeUpgrades(data.upgrades), skins: sanitizeSkins(data.skins) };
     }
     const legacy = count(Number(storage?.getItem(LEGACY_BEST_KEY)));
     return { ...emptyProfile(), best: legacy };
