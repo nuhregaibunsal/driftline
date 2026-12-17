@@ -435,7 +435,7 @@ kbd {
 }
 .secondary:hover, .secondary:focus-visible { background: rgba(34, 211, 238, 0.12); }
 
-.shop { width: min(460px, 92vw); }
+.shop { width: min(460px, 92vw); max-height: 92vh; overflow-y: auto; }
 .shop-list { list-style: none; margin: 8px 0 20px; padding: 0; display: grid; gap: 10px; text-align: left; }
 .shop-list li {
   display: flex;
@@ -463,3 +463,21 @@ kbd {
   cursor: pointer;
 }
 .buy:disabled { opacity: 0.4; cursor: not-allowed; border-color: rgba(255, 255, 255, 0.25); background: transparent; }
+
+.shop-heading { margin: 4px 0 0; text-align: left; font-size: 13px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); }
+.skin-list { list-style: none; margin: 8px 0 20px; padding: 0; display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+.skin-list li {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: 4px 10px;
+  padding: 8px 10px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 10px;
+  text-align: left;
+}
+.skin-list li.equipped { border-color: var(--cyan, #22d3ee); }
+.skin-list .buy { grid-column: 1 / -1; min-width: 0; }
+.swatch { width: 26px; height: 26px; border-radius: 6px; background: linear-gradient(135deg, var(--a) 0 50%, var(--b) 50% 100%); box-shadow: 0 0 10px var(--a); }
+.skin-name { font-weight: 700; letter-spacing: 0.04em; font-size: 14px; }
+@media (max-width: 420px) { .skin-list { grid-template-columns: 1fr; } }

@@ -8,6 +8,7 @@ import { sfx } from "./game/audio.js";
 import { Boss, Bullets, Enemies, EnemyShots, Pickups, ShieldBubble } from "./game/Combat.jsx";
 import { bankRun, loadProfile, saveProfile } from "./game/profile.js";
 import { loadoutFor, purchase } from "./game/shop.js";
+import { activeSkin, equipSkin, unlockSkin } from "./game/skins.js";
 import Hud from "./Hud.jsx";
 
 
@@ -23,6 +24,8 @@ export default function App() {
   const [lastRun, setLastRun] = useState({ crystals: 0 });
   const [newBest, setNewBest] = useState(false);
   const [muted, setMuted] = useState(false);
+  const [previewSkin, setPreviewSkin] = useState(null); // skin id hovered in the shop
+  const shownSkin = activeSkin(previewSkin ? { active: previewSkin } : profile.skins);
   const phaseRef = useRef(phase);
   phaseRef.current = phase;
 
@@ -53,6 +56,14 @@ export default function App() {
     setProfile(next);
   }, []);
 
+  const chooseSkin = useCallback((id) => {
+    // unlock if needed, then equip; both are no-ops when not allowed
+    const stored = loadProfile();
+    const next = equipSkin(unlockSkin(stored, id), id);
+    saveProfile(next);
+    setProfile(next);
+  }, []);
+
   const handleGameOver = useCallback((finalScore, run = {}) => {
     setPhase("over");
     setLastRun({ crystals: run.crystals ?? 0 });
@@ -78,7 +89,10 @@ export default function App() {
       if (set(e, true)) return e.preventDefault();
       const p = phaseRef.current;
       if (p === "shop") {
-        if (e.code === "Escape") setPhase("menu");
+        if (e.code === "Escape") {
+          setPreviewSkin(null);
+          setPhase("menu");
+        }
         return; // Space / Enter activate the focused shop button
       }
       if (e.code === "Space" || e.code === "Enter") {
@@ -148,7 +162,7 @@ export default function App() {
         <Pickups state={state} />
         <Bullets state={state} />
         <EnemyShots state={state} />
-        <Ship state={state} phase={phase} />
+        <Ship state={state} phase={phase} skin={shownSkin} />
         <ShieldBubble state={state} />
         <Particles state={state} phase={phase} />
         <GameLoop state={state} phase={phase} onHud={setHud} onGameOver={handleGameOver} />
@@ -169,8 +183,13 @@ export default function App() {
         newBest={newBest}
         muted={muted}
         onStart={start}
-        onShop={(open) => setPhase(open ? "shop" : "menu")}
+        onShop={(open) => {
+          setPreviewSkin(null);
+          setPhase(open ? "shop" : "menu");
+        }}
         onBuy={buy}
+        onSkin={chooseSkin}
+        onPreviewSkin={setPreviewSkin}
         profile={profile}
         onPause={togglePause}
         onMute={toggleMute}

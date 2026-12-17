@@ -15,8 +15,6 @@ const GOLD = new THREE.Color("#fde047");
 const ORANGE = new THREE.Color("#fb923c");
 const TMP = new THREE.Color();
 const EDGE_PINK = new THREE.Color(3.2, 0.7, 2.1);
-const EDGE_CYAN = new THREE.Color(0.6, 2.6, 3.2);
-const EDGE_WING = new THREE.Color(2.6, 0.5, 1.8);
 
 const lerp = (a, b, t) => a + (b - a) * t;
 const rand = (a, b) => a + Math.random() * (b - a);
@@ -228,9 +226,14 @@ export function GameLoop({ state, phase, onHud, onGameOver }) {
 
 /* ------------------------------------------------------------------- ship */
 
-export function Ship({ state, phase }) {
+export function Ship({ state, phase, skin }) {
   const group = useRef();
   const light = useRef();
+  const colors = useMemo(() => ({
+    edge: new THREE.Color(...skin.edge),
+    wing: new THREE.Color(...skin.wing),
+    engine: new THREE.Color(...skin.engine)
+  }), [skin]);
 
   useFrame(() => {
     const g = group.current;
@@ -250,22 +253,22 @@ export function Ship({ state, phase }) {
         {/* hull */}
         <mesh rotation={[-Math.PI / 2, Math.PI / 4, 0]} scale={[1.15, 1, 0.5]}>
           <coneGeometry args={[0.6, 2, 4]} />
-          <meshStandardMaterial color="#0b1020" metalness={0.7} roughness={0.25} emissive="#0e7490" emissiveIntensity={0.35} />
-          <Edges color={EDGE_CYAN} lineWidth={1.6} toneMapped={false} />
+          <meshStandardMaterial color="#0b1020" metalness={0.7} roughness={0.25} emissive={skin.hull} emissiveIntensity={0.35} />
+          <Edges color={colors.edge} lineWidth={1.6} toneMapped={false} />
         </mesh>
         {/* wings */}
         <mesh position={[0, -0.05, 0.45]}>
           <boxGeometry args={[2.2, 0.05, 0.55]} />
           <meshStandardMaterial color="#0b1020" metalness={0.6} roughness={0.3} />
-          <Edges color={EDGE_WING} lineWidth={1.4} toneMapped={false} />
+          <Edges color={colors.wing} lineWidth={1.4} toneMapped={false} />
         </mesh>
         {/* engine */}
         <mesh position={[0, 0, 1.0]}>
           <sphereGeometry args={[0.2, 16, 16]} />
-          <meshBasicMaterial color={[0.6, 2.6, 3.2]} toneMapped={false} />
+          <meshBasicMaterial color={colors.engine} toneMapped={false} />
         </mesh>
       </group>
-      <pointLight ref={light} color="#22d3ee" intensity={6} distance={7} />
+      <pointLight ref={light} color={skin.light} intensity={6} distance={7} />
     </>
   );
 }

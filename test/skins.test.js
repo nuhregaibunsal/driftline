@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { DEFAULT_SKIN, SKINS, activeSkin, emptySkins, equipSkin, lockReason, sanitizeSkins, unlockSkin } from "../src/game/skins.js";
+import { DEFAULT_SKIN, SKINS, activeSkin, cssColor, emptySkins, equipSkin, lockReason, sanitizeSkins, unlockSkin } from "../src/game/skins.js";
 import { emptyProfile, loadProfile, saveProfile } from "../src/game/profile.js";
 
 const profile = (crystals, skins = emptySkins(), extra = {}) => ({ ...emptyProfile(), crystals, skins, ...extra });
@@ -81,5 +81,12 @@ describe("profile storage", () => {
 
     storage.setItem("driftline-profile", JSON.stringify({ crystals: 5, best: 9, runs: 1 }));
     expect(loadProfile(storage).skins).toEqual(emptySkins());
+  });
+});
+
+describe("cssColor", () => {
+  it("scales glow values into the 0-255 range", () => {
+    expect(cssColor([0.6, 2.6, 3.2])).toBe("rgb(48, 207, 255)");
+    expect(cssColor([0.5, 0.25, 0])).toBe("rgb(128, 64, 0)");
   });
 });

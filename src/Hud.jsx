@@ -2,6 +2,7 @@ import React from "react";
 import { MAX_SPEED } from "./game/state.js";
 import { MAX_WEAPON, POWER } from "./game/combat.js";
 import { UPGRADES, UPGRADE_IDS, priceOf } from "./game/shop.js";
+import { SKINS, SKIN_IDS, cssColor, lockReason } from "./game/skins.js";
 
 const stop = (e) => e.stopPropagation();
 
@@ -13,7 +14,7 @@ function Heart({ full }) {
   );
 }
 
-export default function Hud({ phase, hud, best, crystals, runs, lastRun, newBest, muted, onStart, onPause, onMute, onShop, onBuy, profile }) {
+export default function Hud({ phase, hud, best, crystals, runs, lastRun, newBest, muted, onStart, onPause, onMute, onShop, onBuy, onSkin, onPreviewSkin, profile }) {
   const playing = phase === "playing" || phase === "paused";
   const speedPct = Math.min(100, (hud.speed / MAX_SPEED) * 100);
 
@@ -123,6 +124,34 @@ export default function Hud({ phase, hud, best, crystals, runs, lastRun, newBest
                       onClick={() => onBuy(id)}
                     >
                       {price === null ? "Owned" : `${price} crystals`}
+                    </button>
+                  </li>
+                );
+              })}
+            </ul>
+            <h3 className="shop-heading">Ship skins</h3>
+            <ul className="skin-list">
+              {SKIN_IDS.map((id) => {
+                const skin = SKINS[id];
+                const reason = lockReason(id, profile);
+                const equipped = profile.skins.active === id;
+                const label = equipped ? "Equipped" : reason === "owned" ? "Equip"
+                  : skin.unlock.type === "achievement" ? "Achievement" : `${skin.unlock.price} crystals`;
+                return (
+                  <li key={id} className={equipped ? "equipped" : ""}>
+                    <span className="swatch" aria-hidden="true" style={{ "--a": cssColor(skin.edge), "--b": cssColor(skin.wing) }} />
+                    <span className="skin-name">{skin.label}</span>
+                    <button
+                      className="buy"
+                      disabled={equipped || (reason !== "owned" && reason !== null)}
+                      onClick={() => onSkin(id)}
+                      onMouseEnter={() => onPreviewSkin(id)}
+                      onMouseLeave={() => onPreviewSkin(null)}
+                      onFocus={() => onPreviewSkin(id)}
+                      onBlur={() => onPreviewSkin(null)}
+                      aria-label={`${skin.label}: ${label}`}
+                    >
+                      {label}
                     </button>
                   </li>
                 );

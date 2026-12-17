@@ -56,3 +56,10 @@ export function equipSkin(profile, id, catalog = SKINS) {
 }
 
 export const activeSkin = (skins, catalog = SKINS) => catalog[skins?.active] ?? catalog[DEFAULT_SKIN];
+
+/** CSS colour for a glow triple: scaled so its brightest channel is 1, for swatches in the UI. */
+export function cssColor([r, g, b]) {
+  const m = Math.max(r, g, b, 1);
+  const to = (v) => Math.round((v / m) * 255);
+  return `rgb(${to(r)}, ${to(g)}, ${to(b)})`;
+}
