@@ -481,3 +481,12 @@ kbd {
 .swatch { width: 26px; height: 26px; border-radius: 6px; background: linear-gradient(135deg, var(--a) 0 50%, var(--b) 50% 100%); box-shadow: 0 0 10px var(--a); }
 .skin-name { font-weight: 700; letter-spacing: 0.04em; font-size: 14px; }
 @media (max-width: 420px) { .skin-list { grid-template-columns: 1fr; } }
+
+.toast.achievement { top: 22%; font-size: clamp(14px, 2.2vw, 20px); --c: #ffb020; }
+.ach-list { list-style: none; margin: 8px 0 20px; padding: 0; display: grid; gap: 8px; text-align: left; }
+.ach-list li { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border: 1px solid rgba(255,255,255,0.12); border-radius: 10px; opacity: 0.6; }
+.ach-list li.done { opacity: 1; border-color: #ffb020; }
+.ach-mark { flex: none; width: 22px; height: 22px; border: 1px solid currentColor; border-radius: 50%; display: grid; place-items: center; font-size: 13px; color: #ffb020; }
+.ach-earned { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; margin: 8px 0; }
+.ach-earned span { padding: 3px 10px; border: 1px solid #ffb020; border-radius: 999px; color: #ffb020; font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }

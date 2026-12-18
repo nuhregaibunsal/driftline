@@ -2,6 +2,7 @@ import React from "react";
 import { MAX_SPEED } from "./game/state.js";
 import { MAX_WEAPON, POWER } from "./game/combat.js";
 import { UPGRADES, UPGRADE_IDS, priceOf } from "./game/shop.js";
+import { ACHIEVEMENTS, ACHIEVEMENT_IDS } from "./game/achievements.js";
 import { SKINS, SKIN_IDS, cssColor, lockReason } from "./game/skins.js";
 
 const stop = (e) => e.stopPropagation();
@@ -14,7 +15,7 @@ function Heart({ full }) {
   );
 }
 
-export default function Hud({ phase, hud, best, crystals, runs, lastRun, newBest, muted, onStart, onPause, onMute, onShop, onBuy, onSkin, onPreviewSkin, profile }) {
+export default function Hud({ phase, hud, best, crystals, runs, lastRun, newBest, muted, onStart, onPause, onMute, onShop, onAchievements, onBuy, onSkin, onPreviewSkin, profile }) {
   const playing = phase === "playing" || phase === "paused";
   const speedPct = Math.min(100, (hud.speed / MAX_SPEED) * 100);
 
@@ -65,6 +66,9 @@ export default function Hud({ phase, hud, best, crystals, runs, lastRun, newBest
           {hud.toast && (
             <div className="toast" key={hud.toast.text} style={{ "--c": hud.toast.color }}>{hud.toast.text}</div>
           )}
+          {hud.achievement && (
+            <div className="toast achievement" key={hud.achievement} role="status">{hud.achievement}</div>
+          )}
           <div className="buttons" onPointerDown={stop}>
             <button onClick={onMute} aria-label={muted ? "Unmute" : "Mute"}>{muted ? "🔇" : "🔊"}</button>
             <button onClick={onPause} aria-label="Pause">{phase === "paused" ? "▶" : "❚❚"}</button>
@@ -80,6 +84,9 @@ export default function Hud({ phase, hud, best, crystals, runs, lastRun, newBest
             <p className="tagline">Dodge the walls. Blast the swarm. Survive the Sentinel.</p>
             <button className="primary" onClick={onStart}>Play</button>
             <button className="secondary" onClick={() => onShop(true)}>Shop · {crystals.toLocaleString()} crystals</button>
+            <button className="secondary" onClick={() => onAchievements(true)}>
+              Achievements · {profile.achievements.length}/{ACHIEVEMENT_IDS.length}
+            </button>
             <div className="controls">
               <span><kbd>A</kbd><kbd>D</kbd> or <kbd>←</kbd><kbd>→</kbd> steer</span>
               <span>drag on touch screens</span>
@@ -136,7 +143,7 @@ export default function Hud({ phase, hud, best, crystals, runs, lastRun, newBest
                 const reason = lockReason(id, profile);
                 const equipped = profile.skins.active === id;
                 const label = equipped ? "Equipped" : reason === "owned" ? "Equip"
-                  : skin.unlock.type === "achievement" ? "Achievement" : `${skin.unlock.price} crystals`;
+                  : skin.unlock.type === "achievement" ? `Earn: ${ACHIEVEMENTS[skin.unlock.achievement].label}` : `${skin.unlock.price} crystals`;
                 return (
                   <li key={id} className={equipped ? "equipped" : ""}>
                     <span className="swatch" aria-hidden="true" style={{ "--a": cssColor(skin.edge), "--b": cssColor(skin.wing) }} />
@@ -162,6 +169,31 @@ export default function Hud({ phase, hud, best, crystals, runs, lastRun, newBest
         </div>
       )}
 
+      {phase === "achievements" && (
+        <div className="overlay" onPointerDown={stop}>
+          <div className="panel shop">
+            <h2 className="title small">Achievements</h2>
+            <div className="bank">{profile.achievements.length} of {ACHIEVEMENT_IDS.length} unlocked</div>
+            <ul className="ach-list">
+              {ACHIEVEMENT_IDS.map((id) => {
+                const done = profile.achievements.includes(id);
+                return (
+                  <li key={id} className={done ? "done" : ""}>
+                    <span className="ach-mark" aria-hidden="true">{done ? "✓" : ""}</span>
+                    <div>
+                      <div className="shop-name">{ACHIEVEMENTS[id].label}</div>
+                      <div className="shop-blurb">{ACHIEVEMENTS[id].blurb}</div>
+                    </div>
+                    <span className="sr-only">{done ? "Unlocked" : "Locked"}</span>
+                  </li>
+                );
+              })}
+            </ul>
+            <button className="primary" onClick={() => onAchievements(false)}>Back</button>
+          </div>
+        </div>
+      )}
+
       {phase === "paused" && (
         <div className="overlay" onPointerDown={stop}>
           <div className="panel">
@@ -180,6 +212,11 @@ export default function Hud({ phase, hud, best, crystals, runs, lastRun, newBest
             <div className="bank">
               +{lastRun.crystals} crystals · {crystals.toLocaleString()} banked
             </div>
+            {lastRun.achievements.length > 0 && (
+              <div className="ach-earned">
+                {lastRun.achievements.map((id) => <span key={id}>{ACHIEVEMENTS[id].label}</span>)}
+              </div>
+            )}
             {newBest ? <div className="badge">New best!</div> : <div className="best">Best: {best.toLocaleString()}</div>}
             <button className="primary" onClick={onStart}>Play again</button>
             <button className="secondary" onClick={() => onShop(true)}>Shop · {crystals.toLocaleString()} crystals</button>

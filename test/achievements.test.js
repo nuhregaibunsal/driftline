@@ -71,3 +71,30 @@ describe("profile integration", () => {
     }
   });
 });
+
+describe("run integration", () => {
+  it("queues one toast per new achievement and never repeats owned ones", async () => {
+    const { createState } = await import("../src/game/state.js");
+    const { checkAchievements } = await import("../src/game/combat.js");
+    const s = createState({ weaponLevel: 1, maxLives: 3, shield: false, magnet: 0, achievements: ["kills_100"] });
+    s.kills = 150;
+    s.multiplier = 5;
+    checkAchievements(s);
+    expect(s.achievements.earned).toEqual(["multiplier_5"]);
+    expect(s.achievements.toast.text).toBe("Achievement: Full multiplier");
+    checkAchievements(s);
+    expect(s.achievements.earned).toEqual(["multiplier_5"]);
+  });
+
+  it("marks a boss fight as hit when the ship takes damage while it is out", async () => {
+    const { createState } = await import("../src/game/state.js");
+    const { hurtPlayer } = await import("../src/game/combat.js");
+    const s = createState({ weaponLevel: 1, maxLives: 3, shield: false, magnet: 0 });
+    hurtPlayer(s, () => {});
+    expect(s.bossHit).toBe(false); // no boss out
+    s.invulnerable = 0;
+    s.boss.active = true;
+    hurtPlayer(s, () => {});
+    expect(s.bossHit).toBe(true);
+  });
+});

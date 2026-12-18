@@ -26,6 +26,7 @@ export function createState(loadout = loadoutFor()) {
   const combat = createCombat();
   combat.weapon.level = loadout.weaponLevel;
   combat.weapon.shield = loadout.shield;
+  combat.achievements.owned = [...(loadout.achievements ?? [])];
   return {
     speed: START_SPEED,
     distance: 0,

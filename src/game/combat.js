@@ -2,6 +2,7 @@
 // mutates the shared state and pushes events; rendering lives in Combat.jsx.
 import { DESPAWN_Z, INVULNERABLE_TIME, LANE_LIMIT, PLAYER_Z, SPAWN_Z, difficulty } from "./state.js";
 import { sfx } from "./audio.js";
+import { ACHIEVEMENTS, newlyUnlocked } from "./achievements.js";
 
 const pool = (n, make) => Array.from({ length: n }, make);
 const rand = (a, b) => a + Math.random() * (b - a);
@@ -38,7 +39,10 @@ export function createCombat() {
     playTime: 0,
     untilEnemy: 45,
     pendingWave: false, // the obstacle spawner places the wave in the next free gap
-    toast: null // { text, color, t }
+    toast: null, // { text, color, t }
+    bossHit: false, // the ship was hit while the current boss was out
+    flawlessBoss: false, // a boss went down without a hit
+    achievements: { owned: [], earned: [], toast: null } // owned: unlocked before this run, earned: unlocked during it
   };
 }
 
@@ -49,6 +53,7 @@ const take = (list) => list.find((it) => !it.active);
 /** Called whenever something hurts the ship. Returns true if a life was lost. */
 export function hurtPlayer(s, onGameOver) {
   if (s.invulnerable > 0) return false;
+  if (s.boss.active) s.bossHit = true;
   if (s.weapon.shield) {
     s.weapon.shield = false;
     s.invulnerable = 1.0;
@@ -69,7 +74,7 @@ export function hurtPlayer(s, onGameOver) {
   if (s.lives <= 0) {
     s.events.push({ type: "explode", x: s.player.x });
     sfx.over();
-    onGameOver(Math.floor(s.score), { crystals: s.crystals });
+    onGameOver(Math.floor(s.score), { crystals: s.crystals, achievements: s.achievements.earned });
   }
   return true;
 }
@@ -172,6 +177,19 @@ function killEnemy(s, e) {
   if (Math.random() < def.drop) dropPickup(s, e.x, e.z);
 }
 
+/* --------------------------------------------------------- achievements */
+
+/** Unlocks achievements the run has just earned and queues a toast for each. */
+export function checkAchievements(s) {
+  const a = s.achievements;
+  const stats = { bosses: s.bossCount, kills: s.kills, multiplier: s.multiplier, playTime: s.playTime, flawlessBoss: s.flawlessBoss };
+  for (const id of newlyUnlocked(stats, [...a.owned, ...a.earned])) {
+    a.earned.push(id);
+    a.toast = { text: `Achievement: ${ACHIEVEMENTS[id].label}`, t: 3 };
+    sfx.bossDown();
+  }
+}
+
 /* --------------------------------------------------------------- update */
 
 export function updateCombat(s, dt, move, playing, onGameOver) {
@@ -210,6 +228,7 @@ export function updateCombat(s, dt, move, playing, onGameOver) {
         fireT: 2.5,
         flash: 0
       });
+      s.bossHit = false;
       toast(s, "Warning: boss incoming", "#ff2d55");
       sfx.alarm();
     }
@@ -218,6 +237,11 @@ export function updateCombat(s, dt, move, playing, onGameOver) {
   if (s.toast) {
     s.toast.t -= dt;
     if (s.toast.t <= 0) s.toast = null;
+  }
+  if (playing) checkAchievements(s);
+  if (s.achievements.toast) {
+    s.achievements.toast.t -= dt;
+    if (s.achievements.toast.t <= 0) s.achievements.toast = null;
   }
 
   // bullets
@@ -259,6 +283,7 @@ export function updateCombat(s, dt, move, playing, onGameOver) {
       if (boss.hp <= 0) {
         boss.active = false;
         s.bossCount += 1;
+        if (!s.bossHit) s.flawlessBoss = true;
         s.nextBoss = s.playTime + 60;
         s.kills += 1;
         s.score += 2000 * s.multiplier;

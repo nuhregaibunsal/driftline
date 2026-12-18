@@ -216,7 +216,8 @@ export function GameLoop({ state, phase, onHud, onGameOver }) {
         shield: s.weapon.shield,
         kills: s.kills,
         boss: s.boss.active ? s.boss.hp / s.boss.maxHp : null,
-        toast: s.toast ? { text: s.toast.text, color: s.toast.color } : null
+        toast: s.toast ? { text: s.toast.text, color: s.toast.color } : null,
+        achievement: s.achievements.toast ? s.achievements.toast.text : null
       });
     }
   });
