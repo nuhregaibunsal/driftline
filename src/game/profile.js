@@ -5,11 +5,12 @@
 
 import { emptyUpgrades, sanitizeUpgrades } from "./shop.js";
 import { emptySkins, sanitizeSkins } from "./skins.js";
+import { grantAchievements, sanitizeAchievements } from "./achievements.js";
 
 export const PROFILE_KEY = "driftline-profile";
 const LEGACY_BEST_KEY = "driftline-best";
 
-export const emptyProfile = () => ({ crystals: 0, best: 0, runs: 0, upgrades: emptyUpgrades(), skins: emptySkins() });
+export const emptyProfile = () => ({ crystals: 0, best: 0, runs: 0, upgrades: emptyUpgrades(), skins: emptySkins(), achievements: [] });
 
 const count = (v) => (Number.isFinite(v) && v > 0 ? Math.floor(v) : 0);
 
@@ -27,7 +28,7 @@ export function loadProfile(storage = defaultStorage()) {
     const raw = storage?.getItem(PROFILE_KEY);
     if (raw) {
       const data = JSON.parse(raw);
-      return { crystals: count(data.crystals), best: count(data.best), runs: count(data.runs), upgrades: sanitizeUpgrades(data.upgrades), skins: sanitizeSkins(data.skins) };
+      return { crystals: count(data.crystals), best: count(data.best), runs: count(data.runs), upgrades: sanitizeUpgrades(data.upgrades), skins: sanitizeSkins(data.skins), achievements: sanitizeAchievements(data.achievements) };
     }
     const legacy = count(Number(storage?.getItem(LEGACY_BEST_KEY)));
     return { ...emptyProfile(), best: legacy };
@@ -46,10 +47,10 @@ export function saveProfile(profile, storage = defaultStorage()) {
 }
 
 /** Pure: the profile after one finished run. */
-export function bankRun(profile, { score, crystals }) {
+export function bankRun(profile, { score, crystals, achievements = [] }) {
   const finalScore = count(score);
   return {
-    ...profile,
+    ...grantAchievements(profile, achievements),
     crystals: profile.crystals + count(crystals),
     best: Math.max(profile.best, finalScore),
     runs: profile.runs + 1

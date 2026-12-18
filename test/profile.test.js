@@ -36,7 +36,7 @@ describe("bankRun", () => {
 describe("loadProfile / saveProfile", () => {
   it("round-trips through storage", () => {
     const storage = memoryStorage();
-    const p = { crystals: 42, best: 1234, runs: 5, upgrades: { weapon: 1, life: 1, shield: 0, magnet: 2 }, skins: { owned: ["classic", "ember"], active: "ember" } };
+    const p = { crystals: 42, best: 1234, runs: 5, upgrades: { weapon: 1, life: 1, shield: 0, magnet: 2 }, skins: { owned: ["classic", "ember"], active: "ember" }, achievements: ["kills_100"] };
     expect(saveProfile(p, storage)).toBe(true);
     expect(loadProfile(storage)).toEqual(p);
   });
