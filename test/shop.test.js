@@ -5,9 +5,9 @@ const profile = (crystals, upgrades = {}) => ({ crystals, best: 0, runs: 0, upgr
 
 describe("priceOf", () => {
   it("scales with the level already owned", () => {
-    expect(priceOf("magnet", emptyUpgrades())).toBe(40);
-    expect(priceOf("magnet", { ...emptyUpgrades(), magnet: 1 })).toBe(80);
-    expect(priceOf("magnet", { ...emptyUpgrades(), magnet: 2 })).toBe(160);
+    expect(priceOf("magnet", emptyUpgrades())).toBe(60);
+    expect(priceOf("magnet", { ...emptyUpgrades(), magnet: 1 })).toBe(120);
+    expect(priceOf("magnet", { ...emptyUpgrades(), magnet: 2 })).toBe(240);
   });
 
   it("is null once maxed or for unknown ids", () => {
@@ -18,13 +18,13 @@ describe("priceOf", () => {
 
 describe("purchase", () => {
   it("spends crystals and adds one level", () => {
-    const next = purchase(profile(100), "shield");
+    const next = purchase(profile(150), "shield");
     expect(next.crystals).toBe(0);
     expect(next.upgrades.shield).toBe(1);
   });
 
   it("does nothing when the player cannot afford it", () => {
-    const p = profile(99);
+    const p = profile(149);
     expect(canBuy("shield", p)).toBe(false);
     expect(purchase(p, "shield")).toBe(p);
   });
@@ -32,7 +32,7 @@ describe("purchase", () => {
   it("is a one-time purchase for the extra life", () => {
     const once = purchase(profile(1000), "life");
     expect(purchase(once, "life")).toBe(once);
-    expect(once.crystals).toBe(850);
+    expect(once.crystals).toBe(750);
   });
 
   it("does not mutate the input profile", () => {

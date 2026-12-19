@@ -7,10 +7,10 @@ export const DEFAULT_SKIN = "classic";
 // Colours are plain [r, g, b] arrays; values above 1 glow through the bloom pass.
 export const SKINS = {
   classic: { label: "Classic", unlock: { type: "free" }, hull: "#0e7490", light: "#22d3ee", edge: [0.6, 2.6, 3.2], wing: [2.6, 0.5, 1.8], engine: [0.6, 2.6, 3.2] },
-  ember: { label: "Ember", unlock: { type: "crystals", price: 80 }, hull: "#9a3412", light: "#fb923c", edge: [3.2, 1.5, 0.4], wing: [3.0, 0.6, 0.3], engine: [3.2, 1.6, 0.4] },
-  aurora: { label: "Aurora", unlock: { type: "crystals", price: 160 }, hull: "#047857", light: "#34d399", edge: [0.5, 3.0, 1.6], wing: [1.2, 2.4, 3.0], engine: [0.6, 3.0, 1.8] },
+  ember: { label: "Ember", unlock: { type: "crystals", price: 100 }, hull: "#9a3412", light: "#fb923c", edge: [3.2, 1.5, 0.4], wing: [3.0, 0.6, 0.3], engine: [3.2, 1.6, 0.4] },
+  aurora: { label: "Aurora", unlock: { type: "crystals", price: 250 }, hull: "#047857", light: "#34d399", edge: [0.5, 3.0, 1.6], wing: [1.2, 2.4, 3.0], engine: [0.6, 3.0, 1.8] },
   sentinel: { label: "Sentinel", unlock: { type: "achievement", achievement: "first_boss" }, hull: "#a16207", light: "#fde047", edge: [3.2, 2.6, 0.5], wing: [3.0, 1.6, 0.3], engine: [3.2, 2.6, 0.6] },
-  mono: { label: "Monochrome", unlock: { type: "crystals", price: 260 }, hull: "#52525b", light: "#e4e4e7", edge: [2.6, 2.6, 2.6], wing: [1.6, 1.6, 1.8], engine: [2.8, 2.8, 2.8] }
+  mono: { label: "Monochrome", unlock: { type: "crystals", price: 450 }, hull: "#52525b", light: "#e4e4e7", edge: [2.6, 2.6, 2.6], wing: [1.6, 1.6, 1.8], engine: [2.8, 2.8, 2.8] }
 };
 
 export const SKIN_IDS = Object.keys(SKINS);

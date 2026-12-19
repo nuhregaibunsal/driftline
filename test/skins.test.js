@@ -26,14 +26,14 @@ describe("sanitizeSkins", () => {
 
 describe("unlockSkin", () => {
   it("spends the price and owns the skin", () => {
-    const next = unlockSkin(profile(100), "ember");
+    const next = unlockSkin(profile(120), "ember");
     expect(next.crystals).toBe(20);
     expect(next.skins.owned).toContain("ember");
     expect(next.skins.active).toBe("classic");
   });
 
   it("does nothing when the player cannot afford it, or already owns it", () => {
-    const poor = profile(79);
+    const poor = profile(99);
     expect(lockReason("ember", poor)).toBe("crystals");
     expect(unlockSkin(poor, "ember")).toBe(poor);
     const rich = unlockSkin(profile(500), "ember");

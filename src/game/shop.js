@@ -2,10 +2,10 @@
 // Everything here is pure so it can be tested without a browser or the game loop.
 
 export const UPGRADES = {
-  weapon: { label: "Starting weapon", blurb: "Begin each run at a higher weapon level", max: 2, base: 60, growth: 2 },
-  life: { label: "Extra life", blurb: "Start with 4 lives instead of 3", max: 1, base: 150, growth: 1 },
-  shield: { label: "Starting shield", blurb: "Begin each run with the shield already up", max: 1, base: 100, growth: 1 },
-  magnet: { label: "Crystal magnet", blurb: "Collect crystals from further away", max: 3, base: 40, growth: 2 }
+  weapon: { label: "Starting weapon", blurb: "Begin each run at a higher weapon level", max: 2, base: 60, growth: 3 },
+  life: { label: "Extra life", blurb: "Start with 4 lives instead of 3", max: 1, base: 250, growth: 1 },
+  shield: { label: "Starting shield", blurb: "Begin each run with the shield already up", max: 1, base: 150, growth: 1 },
+  magnet: { label: "Crystal magnet", blurb: "Collect crystals from further away", max: 3, base: 60, growth: 2 }
 };
 
 export const UPGRADE_IDS = Object.keys(UPGRADES);
